@@ -1,4 +1,3 @@
-// seed-complete.js
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -9,27 +8,22 @@ const seedComplete = async() => {
     console.log('🚀 Starting seed process...');
 
     try {
-        // Kết nối MongoDB
         await mongoose.connect(process.env.MONGODB_URI);
         console.log('✅ Connected to MongoDB');
 
-        // Xóa dữ liệu cũ
         await User.deleteMany({});
         await Task.deleteMany({});
         console.log('✅ Cleared old data');
 
-        // Hash password trước
         console.log('\n🔐 Hashing passwords...');
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash('123456', salt);
         console.log('✅ Password hashed');
 
-        // Tạo users
         console.log('\n📝 Creating users...');
 
         const users = [];
 
-        // Admin
         const admin = new User({
             username: 'admin',
             password: hashedPassword,
@@ -40,7 +34,6 @@ const seedComplete = async() => {
         users.push(admin);
         console.log('   ✅ Created admin');
 
-        // User A
         const userA = new User({
             username: 'nguyenvana',
             password: hashedPassword,
@@ -51,7 +44,6 @@ const seedComplete = async() => {
         users.push(userA);
         console.log('   ✅ Created nguyenvana');
 
-        // User B
         const userB = new User({
             username: 'nguyenvanb',
             password: hashedPassword,
@@ -62,7 +54,6 @@ const seedComplete = async() => {
         users.push(userB);
         console.log('   ✅ Created nguyenvanb');
 
-        // User C
         const userC = new User({
             username: 'tranthic',
             password: hashedPassword,
@@ -75,17 +66,14 @@ const seedComplete = async() => {
 
         console.log(`\n✅ Total users created: ${users.length}`);
 
-        // Kiểm tra password
         console.log('\n🔐 Testing passwords:');
         for (const user of users) {
             const isMatch = await bcrypt.compare('123456', user.password);
             console.log(`   - ${user.username}: ${isMatch ? '✅ OK' : '❌ FAIL'}`);
         }
 
-        // Tạo tasks - KHÔNG dùng middleware
         console.log('\n📋 Creating tasks...');
 
-        // Task 1
         const task1 = new Task({
             title: 'Học Node.js',
             description: 'Hoàn thành tutorial Express',
@@ -98,7 +86,6 @@ const seedComplete = async() => {
         await task1.save();
         console.log('   ✅ Task 1 created');
 
-        // Task 2
         const task2 = new Task({
             title: 'Làm bài tập MongoDB',
             description: 'Thiết kế schema cho todo app',
@@ -111,7 +98,6 @@ const seedComplete = async() => {
         await task2.save();
         console.log('   ✅ Task 2 created');
 
-        // Task 3
         const task3 = new Task({
             title: 'Viết báo cáo',
             description: 'Hoàn thành document cho project',
@@ -124,7 +110,6 @@ const seedComplete = async() => {
         await task3.save();
         console.log('   ✅ Task 3 created');
 
-        // Task 4
         const task4 = new Task({
             title: 'Họp nhóm',
             description: 'Discuss project progress',
@@ -137,23 +122,18 @@ const seedComplete = async() => {
         await task4.save();
         console.log('   ✅ Task 4 created');
 
-        // Lấy danh sách tasks
         const tasks = await Task.find();
         console.log(`\n✅ Total tasks created: ${tasks.length}`);
 
-        // Cập nhật completions
         console.log('\n✏️ Updating task completions...');
 
-        // Task 1: A completes
         tasks[0].completedBy.push({ user: users[1]._id });
         await tasks[0].save();
 
-        // Task 2: A completes
         tasks[1].completedBy.push({ user: users[1]._id });
         await tasks[1].save();
 
-        // Cập nhật status thủ công
-        tasks[0].status = 'pending'; // Chưa completed vì còn user khác
+        tasks[0].status = 'pending';
         tasks[1].status = 'pending';
         await tasks[0].save();
         await tasks[1].save();
@@ -200,5 +180,4 @@ const seedComplete = async() => {
     }
 };
 
-// Chạy seed
 seedComplete();

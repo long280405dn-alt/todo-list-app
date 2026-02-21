@@ -27,31 +27,6 @@ const userSchema = new mongoose.Schema({
     }
 });
 
-// TẠM THỜI COMMENT middleware này để seed chạy
-// Hash password before saving
-// userSchema.pre('save', function(next) {
-//   if (!this.isModified('password')) {
-//     return next();
-//   }
-
-//   console.log('Hashing password for:', this.username);
-
-//   const user = this;
-
-//   bcrypt.genSalt(10, function(err, salt) {
-//     if (err) return next(err);
-
-//     bcrypt.hash(user.password, salt, function(err, hash) {
-//       if (err) return next(err);
-
-//       user.password = hash;
-//       console.log('Password hashed successfully for:', user.username);
-//       next();
-//     });
-//   });
-// });
-
-// Compare password method
 userSchema.methods.comparePassword = async function(candidatePassword) {
     try {
         return await bcrypt.compare(candidatePassword, this.password);

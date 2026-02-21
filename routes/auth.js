@@ -4,7 +4,6 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { authMiddleware } = require('../middleware/auth');
 
-// Register
 router.post('/register', async(req, res) => {
     try {
         console.log('========== REGISTER ATTEMPT ==========');
@@ -13,7 +12,6 @@ router.post('/register', async(req, res) => {
 
         const { username, password, fullName, role } = req.body;
 
-        // Validate required fields
         const missingFields = [];
         if (!username) missingFields.push('username');
         if (!password) missingFields.push('password');
@@ -26,7 +24,6 @@ router.post('/register', async(req, res) => {
             });
         }
 
-        // Check if username exists
         console.log('Checking existing user:', username);
         const existingUser = await User.findOne({ username });
         if (existingUser) {
@@ -34,7 +31,6 @@ router.post('/register', async(req, res) => {
             return res.status(400).json({ message: 'Username already exists' });
         }
 
-        // Create user
         console.log('Creating new user:', { username, fullName, role });
         const user = new User({
             username,
@@ -46,7 +42,6 @@ router.post('/register', async(req, res) => {
         await user.save();
         console.log('User saved successfully. ID:', user._id);
 
-        // Create token
         const token = jwt.sign({ userId: user._id, username: user.username },
             process.env.JWT_SECRET, { expiresIn: '7d' }
         );
@@ -77,13 +72,11 @@ router.post('/register', async(req, res) => {
         console.error('Error stack:', error.stack);
         console.error('=====================================');
 
-        // Handle Mongoose validation errors
         if (error.name === 'ValidationError') {
             const messages = Object.values(error.errors).map(err => err.message);
             return res.status(400).json({ message: messages.join(', ') });
         }
 
-        // Handle duplicate key error
         if (error.code === 11000) {
             return res.status(400).json({ message: 'Username already exists' });
         }
@@ -92,7 +85,6 @@ router.post('/register', async(req, res) => {
     }
 });
 
-// Login
 router.post('/login', async(req, res) => {
     try {
         console.log('========== LOGIN ATTEMPT ==========');
@@ -144,13 +136,11 @@ router.post('/login', async(req, res) => {
     }
 });
 
-// Logout
 router.post('/logout', (req, res) => {
     res.clearCookie('token');
     res.json({ message: 'Logged out successfully' });
 });
 
-// Get current user
 router.get('/me', authMiddleware, (req, res) => {
     res.json(req.user);
 });

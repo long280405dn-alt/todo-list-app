@@ -3,17 +3,14 @@ const User = require('../models/User');
 
 const authMiddleware = async(req, res, next) => {
     try {
-        // Get token from cookie or header - ĐÃ SỬA
         const token = req.cookies.token || (req.header('Authorization') ? req.header('Authorization').replace('Bearer ', '') : null);
 
         if (!token) {
             return res.status(401).json({ message: 'Authentication required' });
         }
 
-        // Verify token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        // Find user
         const user = await User.findById(decoded.userId).select('-password');
         if (!user) {
             return res.status(401).json({ message: 'User not found' });
