@@ -6,7 +6,7 @@ const Task = require('./models/Task');
 
 const seedComplete = async() => {
     console.log('🚀 Starting seed process...');
-
+    
     try {
         await mongoose.connect(process.env.MONGODB_URI);
         console.log('✅ Connected to MongoDB');
@@ -21,48 +21,62 @@ const seedComplete = async() => {
         console.log('✅ Password hashed');
 
         console.log('\n📝 Creating users...');
-
         const users = [];
 
+        // Admin
         const admin = new User({
             username: 'admin',
             password: hashedPassword,
-            fullName: 'Admin User',
+            fullName: 'Trần Văn Hùng',
             role: 'admin'
         });
         await admin.save();
         users.push(admin);
         console.log('   ✅ Created admin');
 
+        // User A
         const userA = new User({
-            username: 'nguyenvana',
+            username: 'thaovy',
             password: hashedPassword,
-            fullName: 'Nguyễn Văn A',
+            fullName: 'Lê Thị Thảo Vy',
             role: 'normal'
         });
         await userA.save();
         users.push(userA);
-        console.log('   ✅ Created nguyenvana');
+        console.log('   ✅ Created thaovy');
 
+        // User B
         const userB = new User({
-            username: 'nguyenvanb',
+            username: 'minhtri',
             password: hashedPassword,
-            fullName: 'Nguyễn Văn B',
+            fullName: 'Phạm Minh Trí',
             role: 'normal'
         });
         await userB.save();
         users.push(userB);
-        console.log('   ✅ Created nguyenvanb');
+        console.log('   ✅ Created minhtri');
 
+        // User C
         const userC = new User({
-            username: 'tranthic',
+            username: 'baotran',
             password: hashedPassword,
-            fullName: 'Trần Thị C',
+            fullName: 'Nguyễn Bảo Trân',
             role: 'normal'
         });
         await userC.save();
         users.push(userC);
-        console.log('   ✅ Created tranthic');
+        console.log('   ✅ Created baotran');
+
+        // User D
+        const userD = new User({
+            username: 'hoanganh',
+            password: hashedPassword,
+            fullName: 'Vũ Hoàng Anh',
+            role: 'normal'
+        });
+        await userD.save();
+        users.push(userD);
+        console.log('   ✅ Created hoanganh');
 
         console.log(`\n✅ Total users created: ${users.length}`);
 
@@ -73,10 +87,11 @@ const seedComplete = async() => {
         }
 
         console.log('\n📋 Creating tasks...');
-
+        
+        // Task 1
         const task1 = new Task({
-            title: 'Học Node.js',
-            description: 'Hoàn thành tutorial Express',
+            title: 'Thiết kế giao diện website bán hàng',
+            description: 'Hoàn thành bản thiết kế Figma cho trang chủ',
             assignedTo: [users[1]._id],
             createdBy: users[0]._id,
             dueDate: new Date(),
@@ -86,9 +101,10 @@ const seedComplete = async() => {
         await task1.save();
         console.log('   ✅ Task 1 created');
 
+        // Task 2
         const task2 = new Task({
-            title: 'Làm bài tập MongoDB',
-            description: 'Thiết kế schema cho todo app',
+            title: 'Xây dựng API cho module đặt hàng',
+            description: 'Viết API CRUD cho giỏ hàng và thanh toán',
             assignedTo: [users[1]._id, users[2]._id],
             createdBy: users[0]._id,
             dueDate: new Date(),
@@ -98,10 +114,11 @@ const seedComplete = async() => {
         await task2.save();
         console.log('   ✅ Task 2 created');
 
+        // Task 3
         const task3 = new Task({
-            title: 'Viết báo cáo',
-            description: 'Hoàn thành document cho project',
-            assignedTo: [users[2]._id],
+            title: 'Kiểm thử ứng dụng mobile',
+            description: 'Test các chức năng chính và ghi nhận bug',
+            assignedTo: [users[2]._id, users[3]._id],
             createdBy: users[0]._id,
             dueDate: new Date(Date.now() + 86400000),
             status: 'pending',
@@ -110,10 +127,11 @@ const seedComplete = async() => {
         await task3.save();
         console.log('   ✅ Task 3 created');
 
+        // Task 4
         const task4 = new Task({
-            title: 'Họp nhóm',
-            description: 'Discuss project progress',
-            assignedTo: [users[1]._id, users[2]._id, users[3]._id],
+            title: 'Viết tài liệu hướng dẫn sử dụng',
+            description: 'Soạn thảo user manual cho khách hàng',
+            assignedTo: [users[3]._id],
             createdBy: users[0]._id,
             dueDate: new Date(),
             status: 'pending',
@@ -121,6 +139,32 @@ const seedComplete = async() => {
         });
         await task4.save();
         console.log('   ✅ Task 4 created');
+
+        // Task 5
+        const task5 = new Task({
+            title: 'Tối ưu tốc độ tải trang',
+            description: 'Giảm thời gian load xuống dưới 2 giây',
+            assignedTo: [users[1]._id, users[4]._id],
+            createdBy: users[0]._id,
+            dueDate: new Date(Date.now() + 172800000),
+            status: 'pending',
+            completedBy: []
+        });
+        await task5.save();
+        console.log('   ✅ Task 5 created');
+
+        // Task 6
+        const task6 = new Task({
+            title: 'Họp review sprint',
+            description: 'Tổng kết công việc tuần và lên kế hoạch mới',
+            assignedTo: [users[1]._id, users[2]._id, users[3]._id, users[4]._id],
+            createdBy: users[0]._id,
+            dueDate: new Date(),
+            status: 'pending',
+            completedBy: []
+        });
+        await task6.save();
+        console.log('   ✅ Task 6 created');
 
         const tasks = await Task.find();
         console.log(`\n✅ Total tasks created: ${tasks.length}`);
@@ -133,14 +177,15 @@ const seedComplete = async() => {
         tasks[1].completedBy.push({ user: users[1]._id });
         await tasks[1].save();
 
-        tasks[0].status = 'pending';
-        tasks[1].status = 'pending';
-        await tasks[0].save();
-        await tasks[1].save();
+        tasks[3].completedBy.push({ user: users[3]._id });
+        tasks[3].status = 'completed';
+        await tasks[3].save();
+
+        tasks[4].completedBy.push({ user: users[4]._id });
+        await tasks[4].save();
 
         console.log('   ✅ Updated completions');
 
-        // Hiển thị kết quả
         console.log('\n' + '='.repeat(60));
         console.log('🎉🎉🎉 SEED COMPLETED SUCCESSFULLY! 🎉🎉🎉');
         console.log('='.repeat(60));
@@ -157,16 +202,11 @@ const seedComplete = async() => {
         console.log('   │ Username    │ Password │ Role     │');
         console.log('   ├─────────────┼──────────┼──────────┤');
         console.log('   │ admin       │ 123456   │ admin    │');
-        console.log('   │ nguyenvana  │ 123456   │ normal   │');
-        console.log('   │ nguyenvanb  │ 123456   │ normal   │');
-        console.log('   │ tranthic    │ 123456   │ normal   │');
+        console.log('   │ thaovy      │ 123456   │ normal   │');
+        console.log('   │ minhtri     │ 123456   │ normal   │');
+        console.log('   │ baotran     │ 123456   │ normal   │');
+        console.log('   │ hoanganh    │ 123456   │ normal   │');
         console.log('   └─────────────┴──────────┴──────────┘');
-
-        console.log('\n📋 Sample tasks:');
-        console.log('   - Học Node.js (assigned to: Nguyễn Văn A)');
-        console.log('   - Làm bài tập MongoDB (assigned to: A, B)');
-        console.log('   - Viết báo cáo (assigned to: B)');
-        console.log('   - Họp nhóm (assigned to: A, B, C)');
 
         console.log('\n🌐 Access the app: http://localhost:3000/login');
         console.log('='.repeat(60));

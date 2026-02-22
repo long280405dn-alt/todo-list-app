@@ -6,49 +6,108 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Todo App</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .demo-accounts {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        .account-badge {
+            display: inline-block;
+            background-color: #e9ecef;
+            padding: 3px 8px;
+            margin: 2px;
+            border-radius: 4px;
+        }
+    </style>
 </head>
 
 <body class="bg-light">
     <div class="container">
         <div class="row justify-content-center mt-5">
             <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header bg-primary text-white">
-                        <h4 class="mb-0">Todo App Login</h4>
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center py-3">
+                        <h4 class="mb-0">
+                            <i class="bi bi-check2-square"></i> Todo App Login
+                        </h4>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body p-4">
                         <div id="message" class="alert" style="display: none;"></div>
 
                         <form id="loginForm">
                             <div class="mb-3">
-                                <label class="form-label">Username</label>
-                                <input type="text" class="form-control" id="username" required>
+                                <label class="form-label">
+                                    <i class="bi bi-person-circle"></i> Username
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="username" placeholder="Enter username" required>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Password</label>
-                                <input type="password" class="form-control" id="password" required>
+                                <label class="form-label">
+                                    <i class="bi bi-lock"></i> Password
+                                </label>
+                                <input type="password" class="form-control form-control-lg" 
+                                       id="password" placeholder="Enter password" required>
                             </div>
-                            <button type="submit" class="btn btn-primary w-100">Login</button>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </button>
                         </form>
 
-                        <div class="mt-3 text-center text-muted">
-                            <small>Use demo accounts: admin / nguyenvana / nguyenvanb / tranthic</small>
+                        <div class="demo-accounts">
+                            <p class="mb-2 text-center fw-bold text-primary">📋 Demo Accounts</p>
+                            <div class="text-center">
+                                <span class="account-badge">
+                                    <strong>admin</strong> / 123456
+                                </span>
+                                <span class="account-badge">
+                                    <strong>thaovy</strong> / 123456
+                                </span>
+                                <span class="account-badge">
+                                    <strong>minhtri</strong> / 123456
+                                </span>
+                                <span class="account-badge">
+                                    <strong>baotran</strong> / 123456
+                                </span>
+                                <span class="account-badge">
+                                    <strong>hoanganh</strong> / 123456
+                                </span>
+                            </div>
+                            <p class="text-muted small text-center mt-2 mb-0">
+                                <i class="bi bi-info-circle"></i> Tất cả đều dùng password: 123456
+                            </p>
                         </div>
+                    </div>
+                    <div class="card-footer text-muted text-center py-2">
+                        <small>© 2026 - Todo Application</small>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <script>
-        document.getElementById('loginForm').addEventListener('submit', async(e) => {
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const messageDiv = document.getElementById('message');
             messageDiv.style.display = 'none';
 
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !password) {
+                messageDiv.className = 'alert alert-warning';
+                messageDiv.textContent = 'Vui lòng nhập đầy đủ username và password';
+                messageDiv.style.display = 'block';
+                return;
+            }
 
             try {
                 const response = await fetch('/api/auth/login', {
@@ -56,17 +115,14 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({
-                        username,
-                        password
-                    })
+                    body: JSON.stringify({ username, password })
                 });
 
                 const data = await response.json();
 
                 if (response.ok) {
                     messageDiv.className = 'alert alert-success';
-                    messageDiv.textContent = 'Login successful! Redirecting...';
+                    messageDiv.textContent = '✅ Đăng nhập thành công! Đang chuyển hướng...';
                     messageDiv.style.display = 'block';
 
                     setTimeout(() => {
@@ -74,14 +130,26 @@
                     }, 1000);
                 } else {
                     messageDiv.className = 'alert alert-danger';
-                    messageDiv.textContent = data.message || 'Login failed';
+                    messageDiv.textContent = data.message || '❌ Sai tên đăng nhập hoặc mật khẩu';
                     messageDiv.style.display = 'block';
                 }
             } catch (error) {
+                console.error('Login error:', error);
                 messageDiv.className = 'alert alert-danger';
-                messageDiv.textContent = 'Network error';
+                messageDiv.textContent = '❌ Lỗi kết nối đến server';
                 messageDiv.style.display = 'block';
             }
+        });
+
+      
+        document.querySelectorAll('.account-badge').forEach(badge => {
+            badge.addEventListener('click', function() {
+                const text = this.textContent.trim();
+                const username = text.split('/')[0].trim().replace('strong', '').replace(/<[^>]*>/g, '').trim();
+                document.getElementById('username').value = username;
+                document.getElementById('password').value = '123456';
+                document.getElementById('password').focus();
+            });
         });
     </script>
 </body>
